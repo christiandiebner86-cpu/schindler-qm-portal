@@ -2829,6 +2829,8 @@ const SUPABASE_PUBLISHABLE_KEY =
 /*
  * Supabase kann den Recovery-Hash bereits beim Erstellen des Clients
  * aus der URL entfernen. Deshalb den Callback VOR createClient sichern.
+ * Zusätzlich markiert ?type=recovery die Weiterleitung aus der Reset-Mail,
+ * damit der normale Sicherheits-Logout diesen Aufruf niemals beendet.
  */
 const INITIAL_PASSWORD_RECOVERY_CALLBACK = (() => {
   const hashParams = new URLSearchParams(
@@ -3330,7 +3332,7 @@ async function sendPasswordRecovery() {
   }
 
   try {
-    const redirectTo = window.location.origin + window.location.pathname;
+    const redirectTo = window.location.origin + window.location.pathname + "?type=recovery";
     const result = await supabaseClient.auth.resetPasswordForEmail(email, {
       redirectTo: redirectTo
     });
